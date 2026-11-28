@@ -1,5 +1,8 @@
 const express = require('express'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const app = express();
+app.set('trust proxy', 1);
+let BASE = '';
+app.use((req, res, next) => { BASE = (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, ''); next(); });
 const PORT = process.env.PORT || 3000, SITE = 'ดูเมะอัพล่าสุด';
 const PASS = process.env.ADMIN_PASSWORD;
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
@@ -33,7 +36,7 @@ function page({ title, desc, body, scripts }) {
   const t = title ? `${title} | ${SITE}` : `ดูอนิเมะจีนซับไทย อัปเดตตอนใหม่ | ${SITE}`;
   return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(t)}</title><meta name="description" content="${esc(desc || `ดูอนิเมะจีนซับไทย อัปเดตตอนใหม่ ตารางฉายล่าสุด บน ${SITE}`)}">
-<meta name="theme-color" content="#c0392b"><meta property="og:site_name" content="${SITE}"><meta property="og:title" content="${esc(t)}"><meta property="og:locale" content="th_TH">
+<meta name="theme-color" content="#c0392b"><meta property="og:site_name" content="${SITE}"><meta property="og:title" content="${esc(t)}"><meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:image" content="${BASE}/cover.jpg"><meta property="og:image:width" content="970"><meta property="og:image:height" content="520"><meta property="og:image:alt" content="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${BASE}/cover.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
 <div class="top"><div class="wrap"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/contact">Contact</a></div></div>
 <header class="hd"><div class="wrap"><a class="logo" href="/">${SITE}</a>
@@ -55,9 +58,12 @@ const playerScripts = src => !src || !(isHls(src) || isFile(src)) ? '' :
 
 /* ---------- public routes ---------- */
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+/* ไฟล์หน้าเว็บ: หาใน public/ ก่อน ถ้าไม่มีใช้ไฟล์ที่ root (รองรับทั้งสองแบบ) — ไม่เปิดเผย server.js */
+const asset = n => [path.join(__dirname, 'public', n), path.join(__dirname, n)].find(f => fs.existsSync(f));
+app.get(['/style.css', '/player.js', '/cover.jpg'], (req, res) => { const f = asset(path.basename(req.path)); f ? res.sendFile(f) : res.status(404).end(); });
 
 app.get('/', (req, res) => res.send(page({ body: `
+<img class="cover" src="/cover.jpg" width="970" height="520" alt="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน">
 <section class="hero"><h1>ดูอนิเมะจีนซับไทย อัปเดตตอนใหม่ ตารางฉายล่าสุด และรวมดงฮวาแนะนำ</h1>
 <p>${SITE} รวมดงฮวาซับไทย เรื่องใหม่ เรื่องกำลังฉาย เรื่องจบแล้ว และตอนล่าสุดไว้ในที่เดียว</p></section>
 <section class="blk"><h2>หมวดหมู่อนิเมะจีน</h2><ul class="chips">${Object.entries(GENRES).map(([k, v]) => `<li><a href="/genre/${k}">${v}</a></li>`).join('')}</ul></section>
@@ -99,7 +105,7 @@ const text = (t, b) => (q, r) => r.send(page({ title: t, body: `<div class="txt"
 app.get('/privacy', text('Privacy Policy', 'เว็บไซต์นี้ไม่มีระบบสมาชิกและไม่เก็บข้อมูลส่วนบุคคลของผู้เข้าชม (แก้ข้อความนี้ใน server.js)'));
 app.get('/terms', text('Terms of Service', 'โปรดแก้ไขข้อกำหนดการใช้งานในไฟล์ server.js ให้ตรงกับเว็บของคุณ'));
 app.get('/contact', text('Contact', 'ติดต่อผู้ดูแลเว็บ: โปรดใส่ช่องทางติดต่อของคุณใน server.js'));
-app.get('/admin', (q, r) => r.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.get('/admin', (q, r) => { const f = asset('admin.html'); f ? r.sendFile(f) : r.status(404).send('ไม่พบ admin.html'); });
 
 /* ---------- admin auth (รหัสผ่านเดียว ไม่ใช่ระบบสมาชิก) ---------- */
 const sign = v => crypto.createHmac('sha256', SECRET).update(v).digest('hex');
