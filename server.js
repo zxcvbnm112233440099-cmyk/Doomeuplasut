@@ -43,7 +43,7 @@ function page({ title, desc, body, scripts }) {
 <nav class="nav"><a href="/donghua">ดงฮวาซับไทย</a><a href="/anime-chinese-subthai">อนิเมะจีนซับไทย</a><a href="/anime-chinese-new">อนิเมะจีนมาใหม่</a><a href="/schedule">ตารางฉายอนิเมะจีน</a></nav>
 <form class="sr" action="/search" role="search"><input name="q" type="search" placeholder="ค้นหาอนิเมะ..." aria-label="ค้นหาอนิเมะ"><button>ค้นหา</button></form></div></header>
 <main class="wrap">${body}</main>
-<footer class="ft"><div class="wrap"><div>© ${SITE}</div><nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/contact">Contact</a></nav></div></footer>${scripts || ''}</body></html>`;
+<footer class="ft"><div class="wrap"><div>© ${SITE}</div><nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/contact">Contact</a></nav></div></footer>${scripts || ''}<script src="/nav.js" defer></script></body></html>`;
 }
 const listPage = (title, intro, list) => page({ title, body: `<section class="hero"><h1>${esc(title)}</h1>${intro ? `<p>${esc(intro)}</p>` : ''}</section><section class="blk">${grid(list)}</section>` });
 
@@ -60,7 +60,7 @@ const playerScripts = src => !src || !(isHls(src) || isFile(src)) ? '' :
 app.use(express.json({ limit: '1mb' }));
 /* ไฟล์หน้าเว็บ: หาใน public/ ก่อน ถ้าไม่มีใช้ไฟล์ที่ root (รองรับทั้งสองแบบ) — ไม่เปิดเผย server.js */
 const asset = n => [path.join(__dirname, 'public', n), path.join(__dirname, n)].find(f => fs.existsSync(f));
-app.get(['/style.css', '/player.js', '/cover.jpg'], (req, res) => { const f = asset(path.basename(req.path)); f ? res.sendFile(f) : res.status(404).end(); });
+app.get(['/style.css', '/player.js', '/cover.jpg', '/nav.js'], (req, res) => { const f = asset(path.basename(req.path)); f ? res.sendFile(f) : res.status(404).end(); });
 
 app.get('/', (req, res) => res.send(page({ body: `
 <img class="cover" src="/cover.jpg" width="970" height="520" style="display:block;width:100%;max-width:100%;height:auto;border-radius:12px;margin-top:20px" alt="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน">
@@ -77,8 +77,11 @@ app.get('/genre/:g', (req, res) => {
   res.send(listPage(name, '', latest().filter(a => a.genres.includes(req.params.g))));
 });
 app.get('/search', (req, res) => {
-  const q = String(req.query.q || '').trim().toLowerCase();
-  res.send(listPage(q ? `ผลการค้นหา: ${q}` : 'ค้นหา', '', q ? latest().filter(a => a.title.toLowerCase().includes(q) || a.slug.includes(q)) : []));
+  const raw = String(req.query.q || '').trim(), q = raw.toLowerCase();
+  const found = q ? latest().filter(a => a.title.toLowerCase().includes(q) || a.slug.includes(q)) : [];
+  res.send(page({ title: q ? `ผลการค้นหา: ${raw}` : 'ค้นหา', body: `<section class="hero"><h1>ค้นหาอนิเมะ</h1>
+<form class="sr" action="/search" role="search" style="margin-top:14px;max-width:560px"><input name="q" type="search" value="${esc(raw)}" placeholder="พิมพ์ชื่ออนิเมะ..." aria-label="ค้นหาอนิเมะ" ${raw ? '' : 'autofocus'} style="flex:1;min-width:0;padding:12px 14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx)"><button>ค้นหา</button></form></section>
+<section class="blk">${q ? (found.length ? grid(found) : '<p class="muted">ไม่พบเรื่องที่ค้นหา ลองพิมพ์คำอื่น</p>') : '<p class="muted">พิมพ์ชื่อเรื่องที่ต้องการ</p>'}</section>` }));
 });
 app.get('/schedule', (req, res) => {
   const rows = DAYS.map((d, i) => {
