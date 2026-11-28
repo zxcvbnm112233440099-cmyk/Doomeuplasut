@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow"><title>หลังบ้าน | ดูเมะอัพล่าสุด</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#c0392b;--bg:#f6f3f2;--sf:#fff;--tx:#241a19;--mu:#6f6360;--ln:#e6dedc}
+@media(prefers-color-scheme:dark){:root{--bg:#171212;--sf:#221b1a;--tx:#f3ebe9;--mu:#b3a5a2;--ln:#3a2f2d;--brand:#e0594a}}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+.bar{background:var(--brand);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar b{font-size:1.2rem}
+.w{max-width:1100px;margin:0 auto;padding:20px}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:18px;margin-bottom:18px}
+label{display:block;font-weight:500;margin:10px 0 4px;font-size:.92rem}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;font:inherit;background:var(--bg);color:var(--tx)}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:.85rem}
+button{font:inherit;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;background:var(--brand);color:#fff}button.g{background:var(--ln);color:var(--tx)}button.d{background:#7a1f16}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.gen{display:flex;flex-wrap:wrap;gap:12px}.gen label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}.gen input{width:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--ln);text-align:left}
+.msg{padding:8px 12px;border-radius:8px;margin-bottom:12px;background:var(--ln)}.hid{display:none}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hint{color:var(--mu);font-size:.85rem}
+</style></head><body>
+<div class="bar"><b>หลังบ้าน ดูเมะอัพล่าสุด</b><span id="nav" class="hid"><a href="/" style="color:#fff">ดูหน้าเว็บ</a> &nbsp; <button class="g" id="out">ออกจากระบบ</button></span></div>
+<div class="w">
+<div id="msg" class="msg hid" role="status"></div>
+
+<form id="login" class="box" style="max-width:380px;margin:40px auto">
+  <h2 style="margin-top:0">เข้าสู่ระบบแอดมิน</h2>
+  <label for="pw">รหัสผ่าน</label><input id="pw" type="password" autocomplete="current-password" required>
+  <div class="acts"><button>เข้าสู่ระบบ</button></div>
+</form>
+
+<div id="app" class="hid">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">รายการอนิเมะ (<span id="cnt">0</span>)</h2><button id="new">+ เพิ่มเรื่องใหม่</button></div>
+    <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>ชื่อเรื่อง</th><th>สถานะ</th><th>ตอน</th><th>ฉายวัน</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+
+  <form id="form" class="box hid">
+    <h2 id="ft" style="margin-top:0">เพิ่มเรื่อง</h2>
+    <div class="r">
+      <div><label for="title">ชื่อเรื่อง</label><input id="title" required></div>
+      <div><label for="slug">slug (ใช้ใน URL)</label><input id="slug" required pattern="[a-z0-9\-]+" placeholder="เช่น swallowed-star"></div>
+      <div><label for="status">สถานะ</label><select id="status"><option value="ongoing">กำลังฉาย</option><option value="completed">จบแล้ว</option></select></div>
+      <div><label for="day">วันที่ฉาย (ตารางฉาย)</label><select id="day"></select></div>
+    </div>
+    <label for="poster">ลิงก์รูปโปสเตอร์ (https://...)</label><input id="poster" type="url">
+    <label for="desc">เรื่องย่อ</label><textarea id="desc" style="font-family:inherit;min-height:80px"></textarea>
+    <label>หมวดหมู่</label><div class="gen" id="gen"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="featured" type="checkbox" style="width:auto"> แสดงเป็นรายการแนะนำ (ขึ้นก่อนในหน้าแรก)</label>
+    <label for="eps">ตอนทั้งหมด (บรรทัดละ 1 ตอน)</label>
+    <textarea id="eps" placeholder="1|ชื่อตอน|https://ลิงก์ตัวเล่นที่คุณมีสิทธิ์ฝัง&#10;2|ชื่อตอน|https://..."></textarea>
+    <div class="hint">รูปแบบ: เลขตอน | ชื่อตอน | ลิงก์วิดีโอ  — ลิงก์ที่ลงท้าย .mp4 / .webm / .m3u8 จะเล่นด้วยตัวเล่นของเว็บ ลิงก์แบบอื่นจะฝังเป็น iframe (ใช้เฉพาะวิดีโอที่คุณมีสิทธิ์เผยแพร่)</div>
+    <div class="acts"><button>บันทึก</button><button type="button" class="g" id="cancel">ยกเลิก</button></div>
+  </form>
+
+  <div class="box"><h2 style="margin-top:0">สำรองข้อมูล</h2>
+    <p class="hint">เว็บบน Render แพลนฟรีเก็บไฟล์ไม่ถาวร ควรดาวน์โหลดสำรองเป็นประจำ หรือเก็บข้อมูลบน Persistent Disk</p>
+    <div class="acts"><button class="g" id="exp">ดาวน์โหลดข้อมูลสำรอง (.json)</button><button class="g" id="impb">นำเข้าข้อมูลสำรอง</button><input id="imp" type="file" accept="application/json" class="hid"></div>
+  </div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);let list=[],meta=null,editId=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(t){const m=$('msg');m.textContent=t;m.classList.remove('hid');setTimeout(()=>m.classList.add('hid'),4000)}
+async function api(url,opt={}){
+  const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt,body:opt.body&&JSON.stringify(opt.body)});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&url!=='/api/login'){show(false)}
+  if(!r.ok)throw new Error(d.error||'เกิดข้อผิดพลาด');return d;
+}
+function show(on){$('login').classList.toggle('hid',on);$('app').classList.toggle('hid',!on);$('nav').classList.toggle('hid',!on)}
+async function load(){
+  meta=meta||await api('/api/meta');list=await api('/api/anime');
+  $('gen').innerHTML=Object.entries(meta.genres).map(([k,v])=>`<label><input type="checkbox" name="g" value="${k}"> ${v}</label>`).join('');
+  $('day').innerHTML='<option value="">ไม่ระบุ</option>'+meta.days.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+  $('cnt').textContent=list.length;
+  $('rows').innerHTML=list.map(a=>`<tr><td>${esc(a.title)}</td><td>${a.status==='completed'?'จบแล้ว':'กำลังฉาย'}</td><td>${a.episodes.length}</td><td>${a.day===''?'-':meta.days[a.day]}</td>
+  <td style="white-space:nowrap"><button class="g" data-e="${a.id}">แก้ไข</button> <button class="d" data-d="${a.id}">ลบ</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">ยังไม่มีเรื่อง กด “เพิ่มเรื่องใหม่”</td></tr>';
+}
+function openForm(a){
+  editId=a?a.id:null;$('ft').textContent=a?'แก้ไขเรื่อง':'เพิ่มเรื่อง';
+  $('title').value=a?.title||'';$('slug').value=a?.slug||'';$('status').value=a?.status||'ongoing';$('day').value=a?.day??'';
+  $('poster').value=a?.poster||'';$('desc').value=a?.desc||'';$('featured').checked=!!a?.featured;
+  document.querySelectorAll('[name=g]').forEach(c=>c.checked=!!a&&a.genres.includes(c.value));
+  $('eps').value=(a?.episodes||[]).sort((x,y)=>x.n-y.n).map(e=>`${e.n}|${e.title}|${e.url}`).join('\n');
+  $('form').classList.remove('hid');$('title').focus();
+}
+$('login').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{method:'POST',body:{password:$('pw').value}});$('pw').value='';show(true);await load()}catch(x){say(x.message)}};
+$('out').onclick=async()=>{await api('/api/logout',{method:'POST'});show(false)};
+$('new').onclick=()=>openForm(null);$('cancel').onclick=()=>$('form').classList.add('hid');
+$('rows').onclick=async e=>{
+  const ed=e.target.dataset.e,de=e.target.dataset.d;
+  if(ed)openForm(list.find(a=>a.id===ed));
+  if(de&&confirm('ลบเรื่องนี้ถาวร?')){await api('/api/anime/'+de,{method:'DELETE'});say('ลบแล้ว');load()}
+};
+$('form').onsubmit=async e=>{e.preventDefault();
+  const episodes=$('eps').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,t,...u]=l.split('|');return{n:Number(n),title:(t||'').trim(),url:u.join('|').trim()}});
+  const body={id:editId,title:$('title').value,slug:$('slug').value,status:$('status').value,day:$('day').value,poster:$('poster').value,desc:$('desc').value,
+    featured:$('featured').checked,genres:[...document.querySelectorAll('[name=g]:checked')].map(c=>c.value),episodes};
+  try{await api('/api/anime',{method:'POST',body});say('บันทึกแล้ว');$('form').classList.add('hid');load()}catch(x){say(x.message)}
+};
+$('exp').onclick=async()=>{const d=await api('/api/export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='doome-backup.json';a.click()};
+$('impb').onclick=()=>$('imp').click();
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f||!confirm('นำเข้าจะแทนที่ข้อมูลปัจจุบันทั้งหมด ต้องการต่อหรือไม่?'))return;
+  try{await api('/api/import',{method:'POST',body:JSON.parse(await f.text())});say('นำเข้าแล้ว');load()}catch(x){say(x.message)}e.target.value=''};
+api('/api/me').then(d=>{show(d.authed);if(d.authed)load()});
+</script></body></html>

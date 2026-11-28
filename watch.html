@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }} ตอนที่ {{ ep }} - {{ site_name }}{% endblock %}
+{% block content %}
+<h1 class="sec">{{ a.title }} <small>ตอนที่ {{ ep }}</small></h1>
+<div class="player">
+  {% if a.embed %}
+    <iframe src="{{ a.embed }}" allowfullscreen loading="lazy"></iframe>
+  {% else %}
+    <p>ยังไม่ได้ตั้งค่าลิงก์วิดีโอของตอนนี้ (ใส่ค่า embed ในข้อมูลเรื่อง)</p>
+  {% endif %}
+</div>
+<div class="pn">
+  {% if ep > 1 %}<a href="{{ url_for('watch', aid=a.id, ep=ep-1) }}">ตอนก่อนหน้า</a>{% endif %}
+  <a href="{{ url_for('detail', aid=a.id) }}">รายการตอนทั้งหมด</a>
+  {% if ep < a.episode %}<a href="{{ url_for('watch', aid=a.id, ep=ep+1) }}">ตอนถัดไป</a>{% endif %}
+</div>
+{% endblock %}

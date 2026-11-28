@@ -1,0 +1,8 @@
+<a class="card" href="{{ url_for('detail', aid=a.id) }}">
+  <div class="poster" style="--h: {{ a.hue }}">
+    <span class="badge q">{{ a.quality }}</span>
+    <span class="badge ep">ตอนที่ {{ a.episode }}</span>
+    <span class="ph">{{ a.title[:1] }}</span>
+  </div>
+  <h3>{{ a.title }}</h3>
+</a>

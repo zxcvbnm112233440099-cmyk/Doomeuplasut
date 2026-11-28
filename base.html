@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="{{ url_for('home') }}">{{ site_name }}</a>
+    <form class="search" action="{{ url_for('category', slug='all') }}" method="get">
+      <input name="q" placeholder="ค้นหาอนิเมะ..." value="{{ request.args.get('q','') }}" aria-label="ค้นหา">
+      <button type="submit">ค้นหา</button>
+    </form>
+  </div>
+  <nav class="wrap nav" aria-label="หมวดหมู่">
+    <a href="{{ url_for('home') }}">หน้าแรก</a>
+    {% for slug, label in categories %}
+      <a href="{{ url_for('category', slug=slug) }}" {% if slug == (slug_active or '') %}class="on"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer class="foot"><div class="wrap">© {{ site_name }}</div></footer>
+</body>
+</html>

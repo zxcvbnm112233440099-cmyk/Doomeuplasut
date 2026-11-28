@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }} - {{ site_name }}{% endblock %}
+{% block content %}
+<section class="detail">
+  <div class="poster big" style="--h: {{ a.hue }}"><span class="ph">{{ a.title[:1] }}</span></div>
+  <div>
+    <h1>{{ a.title }}</h1>
+    <p class="meta">ปี {{ a.year }} · {{ a.quality }} · {{ a.episode }} ตอน</p>
+    <p>{{ a.synopsis }}</p>
+    <h2 class="sec">เลือกตอน</h2>
+    <div class="eps">
+      {% for n in range(a.episode, 0, -1) %}
+        <a href="{{ url_for('watch', aid=a.id, ep=n) }}">{{ n }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<h2 class="sec">เรื่องที่คล้ายกัน</h2>
+<div class="grid small">{% for a in related %}{% include "_card.html" %}{% endfor %}</div>
+{% endblock %}

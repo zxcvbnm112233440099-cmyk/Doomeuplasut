@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="sec">อัพเดทล่าสุด</h1>
+<div class="grid">{% for a in latest %}{% include "_card.html" %}{% endfor %}</div>
+<p class="more"><a href="{{ url_for('category', slug='all') }}">ดูทั้งหมด</a></p>
+{% endblock %}
