@@ -29,7 +29,7 @@ function card(a) {
   <div class="ps">${poster ? `<img src="${esc(poster)}" alt="${esc(a.title)}" loading="lazy">` : esc([...a.title][0])}</div>
   <div class="t">${esc(a.title)}${epLabel(a)}</div></a></li>`;
 }
-const grid = list => list.length ? `<ul class="grid">${list.map(card).join('')}</ul>` : '<p class="muted">ยังไม่มีเรื่องในหมวดนี้</p>';
+const grid = list => list.length ? `<ul class="grid">${list.map(card).join('')}</ul>` : '<p class="muted">ยังไม่มีเรื่อง</p>';
 const latest = () => [...db.anime].sort((x, y) => y.updatedAt - x.updatedAt);
 
 function page({ title, desc, body, scripts }) {
@@ -37,7 +37,7 @@ function page({ title, desc, body, scripts }) {
   return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(t)}</title><meta name="description" content="${esc(desc || `ดูอนิเมะจีนซับไทย อัปเดตตอนใหม่ ตารางฉายล่าสุด บน ${SITE}`)}">
 <meta name="theme-color" content="#c0392b"><meta property="og:site_name" content="${SITE}"><meta property="og:title" content="${esc(t)}"><meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:image" content="${BASE}/cover.jpg"><meta property="og:image:width" content="970"><meta property="og:image:height" content="520"><meta property="og:image:alt" content="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${BASE}/cover.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"><style>img{max-width:100%}body{overflow-x:hidden}</style></head><body>
 <div class="top"><div class="wrap"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/contact">Contact</a></div></div>
 <header class="hd"><div class="wrap"><a class="logo" href="/">${SITE}</a>
 <nav class="nav"><a href="/donghua">ดงฮวาซับไทย</a><a href="/anime-chinese-subthai">อนิเมะจีนซับไทย</a><a href="/anime-chinese-new">อนิเมะจีนมาใหม่</a><a href="/schedule">ตารางฉายอนิเมะจีน</a></nav>
@@ -63,7 +63,7 @@ const asset = n => [path.join(__dirname, 'public', n), path.join(__dirname, n)].
 app.get(['/style.css', '/player.js', '/cover.jpg'], (req, res) => { const f = asset(path.basename(req.path)); f ? res.sendFile(f) : res.status(404).end(); });
 
 app.get('/', (req, res) => res.send(page({ body: `
-<img class="cover" src="/cover.jpg" width="970" height="520" alt="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน">
+<img class="cover" src="/cover.jpg" width="970" height="520" style="display:block;width:100%;max-width:100%;height:auto;border-radius:12px;margin-top:20px" alt="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน">
 <section class="hero"><h1>ดูอนิเมะจีนซับไทย อัปเดตตอนใหม่ ตารางฉายล่าสุด และรวมดงฮวาแนะนำ</h1>
 <p>${SITE} รวมดงฮวาซับไทย เรื่องใหม่ เรื่องกำลังฉาย เรื่องจบแล้ว และตอนล่าสุดไว้ในที่เดียว</p></section>
 <section class="blk"><h2>หมวดหมู่อนิเมะจีน</h2><ul class="chips">${Object.entries(GENRES).map(([k, v]) => `<li><a href="/genre/${k}">${v}</a></li>`).join('')}</ul></section>
