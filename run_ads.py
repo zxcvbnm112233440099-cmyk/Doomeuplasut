@@ -86,6 +86,10 @@ def inject_ads(resp):
     block = "<style>" + CSS + "</style><script>" + JS.replace("__ADS__", data) + "</script>"
     resp.set_data(head + block + sep + tail)
     return resp
+    
+@app.route("/googlec168d5bea9e897b0.html")
+def google_verify():
+    return "google-site-verification: googlec168d5bea9e897b0.html"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
