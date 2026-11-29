@@ -37,11 +37,22 @@ function page({ title, desc, body, scripts }) {
   return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(t)}</title><meta name="description" content="${esc(desc || `ดูอนิเมะจีนซับไทย อัปเดตตอนใหม่ ตารางฉายล่าสุด บน ${SITE}`)}">
 <meta name="theme-color" content="#c0392b"><meta property="og:site_name" content="${SITE}"><meta property="og:title" content="${esc(t)}"><meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:image" content="${BASE}/cover.jpg"><meta property="og:image:width" content="970"><meta property="og:image:height" content="520"><meta property="og:image:alt" content="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${BASE}/cover.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"><style>img{max-width:100%}body{overflow-x:hidden}</style></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"><style>img{max-width:100%}body{overflow-x:hidden}
+.hd{position:static}
+.hd .wrap{display:block;min-height:0;padding-top:6px;padding-bottom:14px}
+.hd .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.hd .nav a{text-align:center;padding:10px 4px;font-size:.92rem;line-height:1.35;display:flex;align-items:center;justify-content:center}
+.hd .hrow{display:flex;align-items:flex-start;gap:14px}
+.hd .logo{flex:0 0 auto;display:block;line-height:0}
+.hd .logo img{display:block;width:100px;height:100px;border-radius:10px;object-fit:cover}
+.hd .logo-t{display:none;line-height:1.3;font-size:1.3rem;font-weight:700}
+.hd .sr{flex:1;min-width:0}.hd .sr input{flex:1;min-width:0;height:40px}.hd .sr button{height:40px}
+@media(min-width:769px){.hd .logo img{width:120px;height:120px}.hd .nav a{font-size:1rem}}</style></head><body>
 <div class="top"><div class="wrap"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/contact">Contact</a></div></div>
-<header class="hd"><div class="wrap"><a class="logo" href="/">${SITE}</a>
-<nav class="nav"><a href="/donghua">ดงฮวาซับไทย</a><a href="/anime-chinese-subthai">อนิเมะจีนซับไทย</a><a href="/anime-chinese-new">อนิเมะจีนมาใหม่</a><a href="/schedule">ตารางฉายอนิเมะจีน</a></nav>
-<form class="sr" action="/search" role="search"><input name="q" type="search" placeholder="ค้นหาอนิเมะ..." aria-label="ค้นหาอนิเมะ"><button>ค้นหา</button></form></div></header>
+<header class="hd"><div class="wrap">
+<nav class="nav" aria-label="เมนูหลัก"><a href="/donghua">ดงฮวาซับไทย</a><a href="/anime-chinese-subthai">อนิเมะจีนซับไทย</a><a href="/anime-chinese-new">อนิเมะจีนมาใหม่</a><a href="/schedule">ตารางฉายอนิเมะจีน</a></nav>
+<div class="hrow"><a class="logo" href="/"><img src="/logo.png" width="100" height="100" alt="${SITE}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="logo-t">${SITE}</span></a>
+<form class="sr" action="/search" role="search"><input name="q" type="search" placeholder="ค้นหาอนิเมะ..." aria-label="ค้นหาอนิเมะ"><button>ค้นหา</button></form></div></div></header>
 <main class="wrap">${body}</main>
 <footer class="ft"><div class="wrap"><div>© ${SITE}</div><nav><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/contact">Contact</a></nav></div></footer>${scripts || ''}<script src="/nav.js" defer></script></body></html>`;
 }
@@ -60,7 +71,7 @@ const playerScripts = src => !src || !(isHls(src) || isFile(src)) ? '' :
 app.use(express.json({ limit: '1mb' }));
 /* ไฟล์หน้าเว็บ: หาใน public/ ก่อน ถ้าไม่มีใช้ไฟล์ที่ root (รองรับทั้งสองแบบ) — ไม่เปิดเผย server.js */
 const asset = n => [path.join(__dirname, 'public', n), path.join(__dirname, n)].find(f => fs.existsSync(f));
-app.get(['/style.css', '/player.js', '/cover.jpg', '/nav.js'], (req, res) => { const f = asset(path.basename(req.path)); f ? res.sendFile(f) : res.status(404).end(); });
+app.get(['/style.css', '/player.js', '/cover.jpg', '/nav.js', '/logo.png'], (req, res) => { const f = asset(path.basename(req.path)); f ? res.sendFile(f) : res.status(404).end(); });
 
 app.get('/', (req, res) => res.send(page({ body: `
 <img class="cover" src="/cover.jpg" width="970" height="520" style="display:block;width:100%;max-width:100%;height:auto;border-radius:12px;margin-top:20px" alt="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน">
