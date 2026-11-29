@@ -1,5 +1,6 @@
 const express = require('express'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const app = express();
+require('./ads')(app);
 app.set('trust proxy', 1);
 let BASE = '';
 app.use((req, res, next) => { BASE = (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, ''); next(); });
