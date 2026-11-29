@@ -72,6 +72,7 @@ app.use(express.json({ limit: '1mb' }));
 /* ไฟล์หน้าเว็บ: หาใน public/ ก่อน ถ้าไม่มีใช้ไฟล์ที่ root (รองรับทั้งสองแบบ) — ไม่เปิดเผย server.js */
 const asset = n => [path.join(__dirname, 'public', n), path.join(__dirname, n)].find(f => fs.existsSync(f));
 app.get(['/style.css', '/player.js', '/cover.jpg', '/nav.js', '/logo.png'], (req, res) => { const f = asset(path.basename(req.path)); f ? res.sendFile(f) : res.status(404).end(); });
+app.get('/googlec168d5bea9e897b0.html', (q, r) => r.type('html').send('google-site-verification: googlec168d5bea9e897b0.html'));
 
 app.get('/', (req, res) => res.send(page({ body: `
 <img class="cover" src="/cover.jpg" width="970" height="520" style="display:block;width:100%;max-width:100%;height:auto;border-radius:12px;margin-top:20px" alt="${SITE} รวมอนิเมะใหม่ อัปเดตทุกวัน">
